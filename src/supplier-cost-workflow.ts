@@ -1,3 +1,4 @@
+import { isFeatureEnabled } from './feature-flags';
 import { getUserSession } from './utils/user-session';
 
 const LOG_PREFIX = '[P21 EXT] [CostSync]';
@@ -46,6 +47,7 @@ const toPurchasePricingUnit = async (baseUrl: string, token: string, itemId: str
 
 const handleUpdate = async (target: EventTarget | null) => {
   if (!(target instanceof HTMLElement)) return;
+  if (!isFeatureEnabled('cost')) return;
 
   const userSession = getUserSession();
   if (!userSession) return;

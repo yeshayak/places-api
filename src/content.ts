@@ -36,7 +36,7 @@
     const keys = ['apiKey', 'feat_address', 'feat_payment', 'feat_cost', 'feat_one_time_price'];
     keys.forEach((key) => {
       if (changes[key]) {
-        const attrName = key === 'apiKey' ? 'data-api-key' : `data-${key.replace('_', '-')}`;
+        const attrName = key === 'apiKey' ? 'data-api-key' : `data-${key.replace(/_/g, '-')}`;
         const newValue = changes[key].newValue;
         if (newValue !== undefined) {
           meta.setAttribute(attrName, String(newValue));

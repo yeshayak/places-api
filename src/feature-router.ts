@@ -22,10 +22,6 @@ export const initializeFeatureRouting = () => {
     if (!windowName || windowName === lastWindowName) return;
     lastWindowName = windowName;
 
-    window.addEventListener('p21-ext:transaction-reset', () => {
-      lastWindowName = '';
-    });
-
     // 1. Address Feature (Global capability based on schema)
     if (isFeatureEnabled('address') && isAddressContextActive()) {
       installAddressAutocomplete();
@@ -71,6 +67,21 @@ export const initializeFeatureRouting = () => {
       initOneTimePriceWorkflow();
     }
   };
+
+  window.addEventListener('p21-ext:transaction-reset', () => {
+    lastWindowName = '';
+  });
+
+  // Re-route when a feature toggle changes so a feature turned on takes effect without reopening the window.
+  // Features turned off are stopped by the flag checks inside each workflow.
+  const flagsMeta = document.head.querySelector('meta[name="places-api-injected"]');
+  if (flagsMeta) {
+    new MutationObserver((mutations) => {
+      if (!mutations.some((m) => m.attributeName?.startsWith('data-feat-'))) return;
+      lastWindowName = '';
+      route(getActiveContext());
+    }).observe(flagsMeta, { attributes: true });
+  }
 
   subscribe((state) => route(state.activeContext));
   route(getActiveContext());

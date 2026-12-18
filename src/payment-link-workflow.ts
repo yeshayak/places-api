@@ -1,3 +1,4 @@
+import { isFeatureEnabled } from './feature-flags';
 import { getP21Scope } from './p21-data-endpoint';
 import { getActiveContext } from './state-store';
 
@@ -32,7 +33,7 @@ export const initPaymentWorkflow = (config: PaymentWorkflowConfig) => {
 
   console.debug(`${LOG_PREFIX} Initializing for tab: ${config.tabName}`);
   const updateUI = async () => {
-    if (getActiveContext().tabName !== config.tabName) {
+    if (!isFeatureEnabled('payment') || getActiveContext().tabName !== config.tabName) {
       toggleVisibility(config, false);
       return;
     }
@@ -116,6 +117,7 @@ const attachListeners = (config: PaymentWorkflowConfig, link: HTMLTextAreaElemen
   if (emailBtn.dataset.listenersAttached) return;
 
   emailBtn.addEventListener('click', () => {
+    if (!isFeatureEnabled('payment')) return;
     let email = record.email_address || '';
     if (!email && config.selectors.contactEmail) {
       const contactScope = (window as any).angular.element(document.querySelector(config.selectors.contactEmail)).scope();
@@ -126,6 +128,7 @@ const attachListeners = (config: PaymentWorkflowConfig, link: HTMLTextAreaElemen
   });
 
   copyBtn.addEventListener('click', () => {
+    if (!isFeatureEnabled('payment')) return;
     navigator.clipboard.writeText(link.value).then(() => console.log(`${LOG_PREFIX} Copied`));
   });
 

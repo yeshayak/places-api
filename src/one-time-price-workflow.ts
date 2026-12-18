@@ -1,3 +1,4 @@
+import { isFeatureEnabled } from './feature-flags';
 import { getUserSession } from './utils/user-session';
 
 const LOG_PREFIX = '[P21 EXT] [OneTimePrice]';
@@ -27,6 +28,7 @@ export const initOneTimePriceWorkflow = () => {
 
 const handleOneTimePriceToggle = (target: EventTarget | null) => {
   if (!(target instanceof HTMLElement)) return;
+  if (!isFeatureEnabled('one-time-price')) return;
 
   const userSession = getUserSession();
   if (!userSession) return;
